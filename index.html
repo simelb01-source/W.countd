@@ -16,27 +16,33 @@ body {
     min-height: 100vh;
     background: radial-gradient(
         ellipse at top,
-        #184450,
-        #07111c 75%
+        #17434d 0%,
+        #07121d 75%
     );
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-    display: grid;
-    place-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     overflow-x: hidden;
 }
 
-canvas {
+#effects {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
+    z-index: 0;
 }
 
 main {
     position: relative;
     z-index: 1;
-    padding: 25px 12px;
+    width: 100%;
+    max-width: 850px;
+    padding: 35px 15px;
 }
 
 .tree {
@@ -44,65 +50,86 @@ main {
 }
 
 h1 {
-    color: #ffe5a0;
-    font-size: clamp(2rem, 7vw, 4rem);
-    text-shadow: 0 0 20px #f6a840;
+    color: #ffe4a0;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    text-shadow: 0 0 22px #f6ac43;
+    margin: 20px 0;
+}
+
+.subtitle {
+    font-size: 1.2rem;
 }
 
 .timer {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 9px;
-    margin: 30px 0;
+    gap: 10px;
+    margin: 35px 0;
 }
 
 .unit {
-    background: #ffffff1a;
-    border: 1px solid #eac57c99;
-    border-radius: 14px;
-    padding: 15px 10px;
-    min-width: 78px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid #d7b66b;
+    border-radius: 16px;
+    padding: 18px 12px;
+    min-width: 85px;
 }
 
-.num {
+.number {
     display: block;
-    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-size: clamp(2rem, 6vw, 3.5rem);
     font-weight: bold;
 }
 
 .label {
-    font-size: 0.8rem;
-    color: #ffe3a6;
+    color: #ffe4a0;
+    font-size: 0.9rem;
 }
 
-button {
-    border: none;
-    border-radius: 30px;
-    padding: 15px 25px;
-    background: #f6d58a;
+#greeting {
+    font-size: 1.25rem;
+    margin: 25px 0;
+}
+
+#musicButton {
+    background: #ffdc8a;
     color: #172e32;
+    border: none;
+    border-radius: 35px;
+    padding: 16px 25px;
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
 }
 
-button:focus-visible {
+#musicButton:hover {
+    background: #ffe9b6;
+}
+
+#musicButton:focus-visible {
     outline: 3px solid white;
     outline-offset: 3px;
 }
 
 .footer {
-    color: #ffe5a0;
-    margin-top: 30px;
+    color: #ffe4a0;
     font-size: 1.25rem;
+    margin-top: 35px;
+}
+
+@media (max-width: 480px) {
+    .unit {
+        min-width: 73px;
+        padding: 12px 7px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<canvas id="sky"></canvas>
+<canvas id="effects"></canvas>
 
 <main>
 
@@ -110,96 +137,5 @@ button:focus-visible {
 
 <h1 id="title">Weihnachten kommt!</h1>
 
-<p>Der festliche Countdown bis zum 25. Dezember 2026</p>
-
-<div class="timer">
-
-    <div class="unit">
-        <span class="num" id="d">00</span>
-        <span class="label">Tage</span>
-    </div>
-
-    <div class="unit">
-        <span class="num" id="h">00</span>
-        <span class="label">Stunden</span>
-    </div>
-
-    <div class="unit">
-        <span class="num" id="m">00</span>
-        <span class="label">Minuten</span>
-    </div>
-
-    <div class="unit">
-        <span class="num" id="s">00</span>
-        <span class="label">Sekunden</span>
-    </div>
-
-</div>
-
-<p id="greeting">✨ Die Vorfreude steigt! ✨</p>
-
-<button type="button" id="music">
-    🔔 Jingle Bells einschalten
-</button>
-
-<div class="footer">
-    🎅 Frohe Weihnachten wünscht Charlytaxi! 🎁
-</div>
-
-</main>
-
-<script>
-
-// WEIHNACHTS-COUNTDOWN
-
-const target = new Date(
-    "2026-12-25T00:00:00+01:00"
-).getTime();
-
-function tick() {
-
-    let t = Math.max(0, target - Date.now());
-
-    let vals = [
-        Math.floor(t / 86400000),
-        Math.floor(t / 3600000) % 24,
-        Math.floor(t / 60000) % 60,
-        Math.floor(t / 1000) % 60
-    ];
-
-    ["d", "h", "m", "s"].forEach((id, i) => {
-        document.getElementById(id).textContent =
-            String(vals[i]).padStart(2, "0");
-    });
-
-    if (t === 0) {
-        document.getElementById("title").textContent =
-            "🎄 Frohe Weihnachten! 🎄";
-
-        document.getElementById("greeting").textContent =
-            "✨ Frieden, Freude und schöne Festtage! ✨";
-    }
-}
-
-tick();
-setInterval(tick, 1000);
-
-
-// SCHNEEFALL UND FEUERWERK
-
-const canvas = document.getElementById("sky");
-const ctx = canvas.getContext("2d");
-
-let flakes = [];
-let sparks = [];
-
-function resize() {
-
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
-
-    flakes = Array.from({
-        length: Math.min(130, Math.floor(innerWidth / 9))
-    }, () => ({
-        x: Math.random() * innerWidth,
-        y: Math.random
+<p class="subtitle">
+    Der festliche Countdown bis zum 25. 
