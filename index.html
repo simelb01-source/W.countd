@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Weihnachts-Countdown | Charlytaxi</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(
+        ellipse at top,
+        #184450,
+        #07111c 75%
+    );
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    display: grid;
+    place-items: center;
+    overflow-x: hidden;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+main {
+    position: relative;
+    z-index: 1;
+    padding: 25px 12px;
+}
+
+.tree {
+    font-size: 5rem;
+}
+
+h1 {
+    color: #ffe5a0;
+    font-size: clamp(2rem, 7vw, 4rem);
+    text-shadow: 0 0 20px #f6a840;
+}
+
+.timer {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 30px 0;
+}
+
+.unit {
+    background: #ffffff1a;
+    border: 1px solid #eac57c99;
+    border-radius: 14px;
+    padding: 15px 10px;
+    min-width: 78px;
+}
+
+.num {
+    display: block;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: bold;
+}
+
+.label {
+    font-size: 0.8rem;
+    color: #ffe3a6;
+}
+
+button {
+    border: none;
+    border-radius: 30px;
+    padding: 15px 25px;
+    background: #f6d58a;
+    color: #172e32;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.footer {
+    color: #ffe5a0;
+    margin-top: 30px;
+    font-size: 1.25rem;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="sky"></canvas>
+
+<main>
+
+<div class="tree">🎄</div>
+
+<h1 id="title">Weihnachten kommt!</h1>
+
+<p>Der festliche Countdown bis zum 25. Dezember 2026</p>
+
+<div class="timer">
+
+    <div class="unit">
+        <span class="num" id="d">00</span>
+        <span class="label">Tage</span>
+    </div>
+
+    <div class="unit">
+        <span class="num" id="h">00</span>
+        <span class="label">Stunden</span>
+    </div>
+
+    <div class="unit">
+        <span class="num" id="m">00</span>
+        <span class="label">Minuten</span>
+    </div>
+
+    <div class="unit">
+        <span class="num" id="s">00</span>
+        <span class="label">Sekunden</span>
+    </div>
+
+</div>
+
+<p id="greeting">✨ Die Vorfreude steigt! ✨</p>
+
+<button type="button" id="music">
+    🔔 Jingle Bells einschalten
+</button>
+
+<div class="footer">
+    🎅 Frohe Weihnachten wünscht Charlytaxi! 🎁
+</div>
+
+</main>
+
+<script>
+
+// WEIHNACHTS-COUNTDOWN
+
+const target = new Date(
+    "2026-12-25T00:00:00+01:00"
+).getTime();
+
+function tick() {
+
+    let t = Math.max(0, target - Date.now());
+
+    let vals = [
+        Math.floor(t / 86400000),
+        Math.floor(t / 3600000) % 24,
+        Math.floor(t / 60000) % 60,
+        Math.floor(t / 1000) % 60
+    ];
+
+    ["d", "h", "m", "s"].forEach((id, i) => {
+        document.getElementById(id).textContent =
+            String(vals[i]).padStart(2, "0");
+    });
+
+    if (t === 0) {
+        document.getElementById("title").textContent =
+            "🎄 Frohe Weihnachten! 🎄";
+
+        document.getElementById("greeting").textContent =
+            "✨ Frieden, Freude und schöne Festtage! ✨";
+    }
+}
+
+tick();
+setInterval(tick, 1000);
+
+
+// SCHNEEFALL UND FEUERWERK
+
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+
+let flakes = [];
+let sparks = [];
+
+function resize() {
+
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+
+    flakes = Array.from({
+        length: Math.min(130, Math.floor(innerWidth / 9))
+    }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random
